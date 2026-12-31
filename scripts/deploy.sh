@@ -45,7 +45,9 @@ done
 echo "==> Deploy dla projektu: $PROJECT_ID"
 
 cd "$TF_DIR"
-terraform init
+terraform init \
+  -backend-config="bucket=${TF_STATE_BUCKET:?Ustaw TF_STATE_BUCKET}" \
+  -backend-config="prefix=${TF_STATE_PREFIX:?Ustaw TF_STATE_PREFIX}"
 terraform apply \
   -var="project_id=$PROJECT_ID" \
   -var="airflow_admin_password=$AIRFLOW_ADMIN_PASSWORD" \

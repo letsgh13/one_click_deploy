@@ -10,6 +10,7 @@ Zautomatyzowana infrastruktura kursu Apache Airflow na Kubernetes w Google Cloud
 - [Wymagania](#wymagania)
 - [Konfiguracja sekretów](#konfiguracja-sekretów)
 - [Quickstart](#quickstart)
+- [Wdrożenie przez GitHub Actions](#wdrożenie-przez-github-actions)
 - [Struktura projektu](#struktura-projektu)
 - [Zarządzanie infrastrukturą](#zarządzanie-infrastrukturą)
 - [Użytkownicy i dostępy](#użytkownicy-i-dostępy)
@@ -181,6 +182,39 @@ DAGi każdego analityka trafiają do `gs://{project}-airflow-spark-dags/dags/{an
 ```bash
 gsutil -m cp scripts/*.py gs://{project}-airflow-spark-dags/dags/admin/
 ```
+
+---
+
+## Wdrożenie przez GitHub Actions
+
+Workflow `deploy` uruchamia się ręcznie (**Actions → deploy → Run workflow**). Domyślnie robi tylko `lint` i `plan`. `run_apply` stosuje plan po zatwierdzeniu, a `run_smoke_test` sprawdza bucket i `http://<IP>:30080/health`. Oba działają tylko na `main`.
+
+### Jednorazowa konfiguracja (administrator)
+
+1. Prywatny bucket na state, z włączonym wersjonowaniem. State zawiera hasła.
+2. Workload Identity Federation ograniczona warunkiem do tego repozytorium oraz konto usługi z rolami: Compute Admin, Storage Admin, Service Account Admin, Service Account User, Service Usage Admin.
+3. Environment `production` z **Required reviewers** i gałęziami ograniczonymi do `main`. Bez recenzentów `apply` ruszy bez zatwierdzenia.
+4. Na poziomie repozytorium (job `plan` nie używa environment):
+
+| Rodzaj | Nazwy |
+|--------|-------|
+| Variables | `GCP_PROJECT_ID`, `WIF_PROVIDER`, `WIF_SERVICE_ACCOUNT`, `TF_STATE_BUCKET`, `TF_STATE_PREFIX`, `SSH_PUBLIC_KEY` |
+| Secrets | `AIRFLOW_ADMIN_PASSWORD`, `AIRFLOW_ANALYST_PASSWORD`, `JUPYTERHUB_ADMIN_PASSWORD`, `JUPYTERHUB_ANALYST_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `PLAN_PASSPHRASE` |
+
+`PLAN_PASSPHRASE` to długi losowy ciąg, np. z `openssl rand -base64 32`. Szyfruje plan przekazywany między jobami.
+
+### Migracja lokalnego state
+
+Jeśli istnieje `terraform/terraform.tfstate`, przed pierwszym uruchomieniem CI administrator przenosi go do bucketu (z tym samym bucketem i prefiksem co w zmiennych):
+
+```bash
+cd terraform
+terraform init -migrate-state \
+  -backend-config="bucket=<TF_STATE_BUCKET>" \
+  -backend-config="prefix=<TF_STATE_PREFIX>"
+```
+
+Skrypty `deploy.sh` i `destroy.sh` wymagają teraz `TF_STATE_BUCKET` i `TF_STATE_PREFIX` w środowisku (lub w `.env` dla `deploy.sh`).
 
 ---
 

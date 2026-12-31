@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Jednorazowa konfiguracja CI dla deploy.yml: konto pipeline'u, bucket na state,
-# Workload Identity Federation, zmienne i sekrety w GitHubie oraz environment
+# Workload Identity Federation, sekrety i zmienne w GitHubie oraz environment
 # production. Uruchamia administrator, nie pipeline. Można powtarzać.
 #
 # Użycie (w katalogu repozytorium):
@@ -99,12 +99,12 @@ retry gcloud iam service-accounts add-iam-policy-binding "$SA" \
   --member="principalSet://iam.googleapis.com/${POOL_PATH}/attribute.repository/${REPO}"
 
 # ── GitHub ────────────────────────────────────────────────────────────────────
-echo "==> Zmienne"
-gh variable set GCP_PROJECT_ID --repo "$REPO" --body "$PROJECT_ID"
-gh variable set TF_STATE_BUCKET --repo "$REPO" --body "$BUCKET"
+echo "==> Sekrety i zmienne w ${REPO}"
+gh secret set GCP_PROJECT_ID --repo "$REPO" --body "$PROJECT_ID"
+gh secret set TF_STATE_BUCKET --repo "$REPO" --body "$BUCKET"
 gh variable set TF_STATE_PREFIX --repo "$REPO" --body "$PREFIX"
-gh variable set WIF_SERVICE_ACCOUNT --repo "$REPO" --body "$SA"
-gh variable set WIF_PROVIDER --repo "$REPO" --body "${POOL_PATH}/providers/${PROVIDER}"
+gh secret set WIF_SERVICE_ACCOUNT --repo "$REPO" --body "$SA"
+gh secret set WIF_PROVIDER --repo "$REPO" --body "${POOL_PATH}/providers/${PROVIDER}"
 gh variable set SSH_PUBLIC_KEY --repo "$REPO" <"$KEY_FILE"
 
 echo "==> Sekrety (Enter zostawia obecną wartość)"

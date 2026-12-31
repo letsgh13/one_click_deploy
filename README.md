@@ -191,6 +191,15 @@ Workflow `deploy` uruchamia się ręcznie (**Actions → deploy → Run workflow
 
 ### Jednorazowa konfiguracja (administrator)
 
+Całość wykonuje skrypt, uruchamiany przez właściciela projektu z własnego terminala (nie z CI):
+
+```bash
+gcloud auth login && gh auth login
+./scripts/setup_oidc.sh <PROJECT_ID> [ścieżka_do_klucza.pub]
+```
+
+Pyta o hasła, a jako recenzenta `production` ustawia osobę, która go uruchamia. Poniżej to, co konfiguruje:
+
 1. Prywatny bucket na state, z włączonym wersjonowaniem. State zawiera hasła.
 2. Workload Identity Federation ograniczona warunkiem do tego repozytorium oraz konto usługi z rolami: Compute Admin, Storage Admin, Service Account Admin, Service Account User, Service Usage Admin.
 3. Environment `production` z **Required reviewers** i gałęziami ograniczonymi do `main`. Bez recenzentów `apply` ruszy bez zatwierdzenia.

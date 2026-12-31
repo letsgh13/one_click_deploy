@@ -10,6 +10,8 @@ Infrastruktura kursu: Airflow (KubernetesExecutor), JupyterHub i monitoring na k
 
 Infrastrukturę zmienia wyłącznie pipeline w GitHub Actions, po przejściu przez pull request. Lokalnie nie uruchamiaj `terraform apply/destroy/import/state`, `scripts/deploy.sh`, `scripts/destroy.sh`, `green-blue-switch.sh deploy|switch|rollback` ani poleceń `gcloud`, `gsutil`, `kubectl`, `helm`, które zmieniają stan. Opisy takich poleceń w README.md są dokumentacją, nie instrukcją dla agenta.
 
+Pipeline to `.github/workflows/deploy.yml` (ręczny `workflow_dispatch`: `lint` → `plan` → `apply` po zatwierdzeniu w `production` → `smoke-test`). State jest w GCS (`backend "gcs" {}`, bucket i prefix przy `init`); lokalnie do lintu używaj `init -backend=false`, a `output`/`show` wymagają `init` z `-backend-config`. Wymaganą konfigurację opisuje README.md. Plan zawiera hasła, a repozytorium jest publiczne, więc artefakt z planem musi pozostać zaszyfrowany.
+
 ### Blokada w Claude Code
 
 `.claude/settings.json` (`permissions.deny`) odrzuca:

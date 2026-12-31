@@ -21,6 +21,7 @@ if [[ ! -f "$PROJECT_ROOT/.env" ]]; then
   exit 1
 fi
 
+# shellcheck source=/dev/null
 source "$PROJECT_ROOT/.env"
 
 # Weryfikuj wymagane zmienne

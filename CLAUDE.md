@@ -17,7 +17,7 @@ Pipeline to `.github/workflows/deploy.yml` (ręczny `workflow_dispatch`: `lint` 
 `.claude/settings.json` (`permissions.deny`) odrzuca:
 
 - zmieniające stan polecenia `terraform` (także z `-chdir=`), `gcloud`, `gsutil`, `kubectl` i `helm`,
-- `deploy.sh` i `destroy.sh`, również przez `bash`/`sh`,
+- `deploy.sh`, `destroy.sh` i `setup_oidc.sh`, również przez `bash`/`sh`,
 - `green-blue-switch.sh deploy|switch|rollback` (`status` działa),
 - odczyt `.env`.
 

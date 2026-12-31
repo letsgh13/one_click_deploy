@@ -12,6 +12,9 @@ terraform/*_override.tf.json
 # Credentials & secrets
 *.json
 !helm/**/*.json
+# Współdzielone reguły uprawnień Claude Code
+!.claude/settings.json
+.claude/settings.local.json
 *.pem
 *.key
 *.p12

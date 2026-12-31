@@ -10,6 +10,17 @@ Infrastruktura kursu: Airflow (KubernetesExecutor), JupyterHub i monitoring na k
 
 Infrastrukturę zmienia wyłącznie pipeline w GitHub Actions, po przejściu przez pull request. Lokalnie nie uruchamiaj `terraform apply/destroy/import/state`, `scripts/deploy.sh`, `scripts/destroy.sh`, `green-blue-switch.sh deploy|switch|rollback` ani poleceń `gcloud`, `gsutil`, `kubectl`, `helm`, które zmieniają stan. Opisy takich poleceń w README.md są dokumentacją, nie instrukcją dla agenta.
 
+### Blokada w Claude Code
+
+`.claude/settings.json` (`permissions.deny`) odrzuca:
+
+- zmieniające stan polecenia `terraform` (także z `-chdir=`), `gcloud`, `gsutil`, `kubectl` i `helm`,
+- `deploy.sh` i `destroy.sh`, również przez `bash`/`sh`,
+- `green-blue-switch.sh deploy|switch|rollback` (`status` działa),
+- odczyt `.env`.
+
+Odmowa jest zamierzona: nie obchodź jej inną formą wywołania, tylko przygotuj zmianę w PR. Reguły dopasowują tekst polecenia, więc to zabezpieczenie przed pomyłką, a nie granica bezpieczeństwa; właściwą granicą są uprawnienia w GCP i zatwierdzenie w GitHub.
+
 ## Commity: Conventional Commits
 
 `<typ>(<zakres>): <opis>`, np. `fix(terraform): popraw port w output airflow_ui`.

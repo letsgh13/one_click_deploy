@@ -34,10 +34,12 @@ Odmowa jest zamierzona: nie obchodź jej inną formą wywołania, tylko przygotu
 ```bash
 terraform -chdir=terraform fmt -check -recursive
 terraform -chdir=terraform init -backend=false && terraform -chdir=terraform validate
-(cd terraform && tflint)
+(cd terraform && tflint --init && tflint)
 ruff check .
 shellcheck scripts/*.sh
 ```
+
+Te same kroki uruchamia `.github/workflows/lint.yml` (PR do `main` i `workflow_call`); tam są przypięte wersje narzędzi. Konfiguracja: `ruff.toml`, `terraform/.tflint.hcl`.
 
 Pojedynczy plik: `ruff check dags/hello_world.py`, `shellcheck scripts/deploy.sh`. Repozytorium nie ma testów automatycznych. `stress_test.py` to test obciążeniowy żywego klastra Spark (którego obecny stos już nie stawia), nie test jednostkowy.
 
@@ -67,6 +69,7 @@ gsutil ls gs://<project_id>-airflow-spark-course-dags/
 ## Znane niespójności
 
 - `notebooks/airflow_helper.py` wywołuje DAG `analityk_run_script`, a istnieją tylko `run_script_analitykXX` i `admin_run_script`.
+- `master-init.sh` nie ustawia zmiennej Airflow `dag_bucket`, której oczekują DAG-i, i nie używa `JUPYTERHUB_ADMIN_PASSWORD` (admin loguje się hasłem analityków).
 - Output `airflow_ui` wskazuje port 8080 (UI jest na 30080); `spark_master_ui` i porty Spark to pozostałość po usuniętym Sparku.
 - README odwołuje się do `.env.example` i plików `*_presentation.md`, których nie ma.
 - W kodzie są wpisane na sztywno hasła (`master-init.sh`, `airflow_helper.py`, `stress_test.py`). Nie kopiuj ich do nowych plików.
